@@ -1,0 +1,67 @@
+# CORD-19 Data Explorer
+
+This project explores the CORD-19 metadata dataset to analyze COVID-19 research trends. It includes data cleaning, analysis, visualizations, and a Streamlit app.
+
+## 📁 Files Included
+- `metadata.csv`: Raw dataset from CORD-19
+- `analysis.ipynb`: Jupyter notebook with full analysis
+- `app.py`: Streamlit app for interactive exploration
+- `visualizations/`: Folder with saved charts
+- `report.pdf`: Summary of findings and reflection
+
+## 🛠️ How to Run
+
+### Jupyter Notebook
+1. Open `analysis.ipynb` in Jupyter
+2. Run cells sequentially
+
+### Streamlit App
+```bash
+streamlit run app.py
+
+---
+
+## 📓 `analysis.ipynb` (Summary of Key Cells)
+
+```python
+# Load libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from wordcloud import WordCloud
+
+# Load data
+df = pd.read_csv('metadata.csv')
+
+# Basic exploration
+print(df.shape)
+print(df.info())
+print(df.isnull().sum())
+
+# Clean data
+df['publish_time'] = pd.to_datetime(df['publish_time'], errors='coerce')
+df['year'] = df['publish_time'].dt.year
+df['abstract_word_count'] = df['abstract'].apply(lambda x: len(str(x).split()))
+df_clean = df.dropna(subset=['title', 'abstract', 'publish_time'])
+
+# Analysis
+year_counts = df_clean['year'].value_counts().sort_index()
+top_journals = df_clean['journal'].value_counts().head(10)
+
+# Visualizations
+plt.figure(figsize=(10,5))
+plt.bar(year_counts.index, year_counts.values)
+plt.title('Publications by Year')
+plt.savefig('visualizations/publications_by_year.png')
+plt.show()
+
+top_journals.plot(kind='bar')
+plt.title('Top Journals')
+plt.savefig('visualizations/top_journals.png')
+plt.show()
+
+wc = WordCloud(width=800, height=400).generate(' '.join(df_clean['title'].dropna()))
+plt.imshow(wc, interpolation='bilinear')
+plt.axis('off')
+plt.savefig('visualizations/wordcloud.png')
+plt.show()
